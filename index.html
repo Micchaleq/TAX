@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Zarządzania</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+
+        .nav-tab {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .nav-tab:hover {
+            color: #333;
+        }
+
+        .nav-tab.active {
+            color: #2196F3;
+            border-bottom-color: #2196F3;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Table Styles */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead {
+            background-color: #f8f9fa;
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        /* Input Styles */
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #2196F3;
+        }
+
+        input[type="number"]:disabled {
+            background-color: #f0f0f0;
+            cursor: not-allowed;
+        }
+
+        input[type="number"] {
+            text-align: right;
+        }
+
+        select {
+            cursor: pointer;
+            background-color: white;
+        }
+
+        /* Button Styles */
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #1976D2;
+        }
+
+        .btn-secondary {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e0e0e0;
+        }
+
+        .btn-success {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #45a049;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        .btn-icon {
+            padding: 6px 10px;
+            background-color: transparent;
+            color: #2196F3;
+            border: 1px solid #2196F3;
+        }
+
+        .btn-icon:hover {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        /* Total Row */
+        .total-row {
+            font-weight: 600;
+            background-color: #f8f9fa !important;
+        }
+
+        .total-row td {
+            border-top: 2px solid #333;
+            border-bottom: 2px solid #333;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .modal-header h2 {
+            font-size: 24px;
+            color: #333;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #999;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        /* Form Group */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .checkbox-item label {
+            margin: 0;
+            font-weight: normal;
+            cursor: pointer;
+        }
+
+        /* Number Column */
+        .number-col {
+            width: 50px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        /* Value Display */
+        .value-display {
+            text-align: right;
+            font-weight: 500;
+        }
+
+        /* Percentage Display */
+        .percentage-display {
+            text-align: right;
+        }
+
+        /* Tax Display Container */
+        .tax-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tax-values {
+            font-size: 13px;
+            color: #2196F3;
+            font-weight: 500;
+        }
+
+        .tax-btn-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Lock Icon Styles */
+        .lock-icon {
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s;
+            user-select: none;
+        }
+
+        .lock-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .lock-icon.locked {
+            color: #d32f2f;
+        }
+
+        .lock-icon.unlocked {
+            color: #2e7d32;
+        }
+
+        /* Tax edit button - only visible when unlocked */
+        .tax-edit-btn {
+            display: none;
+        }
+
+        .tax-edit-btn.visible {
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 style="margin-bottom: 30px; color: #333;">Management System</h1>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showPage('contracts')">Contracts</button>
+            <button class="nav-tab" onclick="showPage('items')">Invoice</button>
+            <button class="nav-tab" onclick="showPage('contractItems')">Contract Items</button>
+        </div>
+
+        <!-- Page 1: Contracts -->
+        <div id="contracts" class="page active">
+            <h2 style="margin-bottom: 20px;">Contracts View</h2>
+            
+            <div class="action-buttons">
+                <button class="btn btn-success" onclick="addContractRow()">+ Add Row</button>
+            </div>
+
+            <div class="table-container">
+                <table id="contractsTable">
+                    <thead>
+                        <tr>
+                            <th class="number-col">#</th>
+                            <th style="width: 20%;">Name</th>
+                            <th style="width: 15%;">Cost Code</th>
+                            <th style="width: 15%;">Unit of Measure</th>
+                            <th style="width: 10%;">Quantity</th>
+                            <th style="width: 10%;">Unit Price</th>
+                            <th style="width: 10%;">Value</th>
+                            <th style="width: 10%;">TAX</th>
+                            <th style="width: 10%;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="number-col">1</td>
+                            <td><input type="text" placeholder="Enter name..." value="TE"></td>
+                            <td>
+                                <select>
+                                    <option value="">Select...</option>
+                                    <option value="code1">Code 1</option>
+                                    <option value="code2">Code 2</option>
+                                    <option value="code3">Code 3</option>
+                                </select>
+                            </td>
+                            <td>
+                                <select onchange="handleUnitChange(this)">
+                                    <option value="">Select...</option>
+                                    <option value="lump_sum" selected>Lump Sum</option>
+                                    <option value="percentage">Percentage of</option>
+                                    <option value="additional_percentage">Additional Percentage</option>
+                                </select>
+                            </td>
+                            <td>
+                                <input type="number" class="quantity-input" step="1" placeholder="0" value="1" disabled onchange="calculateContractValue(this)" style="background-color: #f0f0f0;">
+                            </td>
+                            <td>
+                                <input type="number" class="unit-price-input" step="0.01" placeholder="0.00" value="100" onchange="calculateContractValue(this)">
+                            </td>
+                            <td class="value-display" style="font-weight: 600;">$100.00</td>
+                            <td>
+                                <div class="tax-btn-wrapper">
+                                    <button class="btn btn-icon btn-sm retention-btn" data-row="1" onclick="openTaxModal(1)">Select</button>
+                                    <span class="tax-values" id="tax-display-1"></span>
+                                </div>
+                            </td>
+                            <td>
+                                <button class="btn btn-secondary btn-sm" onclick="deleteContractRow(this)">Delete</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="number-col">2</td>
+                            <td><input type="text" placeholder="Enter name..." value="TS"></td>
+                            <td>
+                                <select>
+                                    <option value="">Select...</option>
+                                    <option value="code1">Code 1</option>
+                                    <option value="code2">Code 2</option>
+                                    <option value="code3">Code 3</option>
+                                </select>
+                            </td>
+                            <td>
+                                <select onchange="handleUnitChange(this)">
+                                    <option value="">Select...</option>
+                                    <option value="lump_sum" selected>Lump Sum</option>
+                                    <option value="percentage">Percentage of</option>
+                                    <option value="additional_percentage">Additional Percentage</option>
+                                </select>
+                            </td>
+                            <td>
+                                <input type="number" class="quantity-input" step="1" placeholder="0" value="1" disabled onchange="calculateContractValue(this)" style="background-color: #f0f0f0;">
+                            </td>
+                            <td>
+                                <input type="number" class="unit-price-input" step="0.01" placeholder="0.00" value="10000" onchange="calculateContractValue(this)">
+                            </td>
+                            <td class="value-display" style="font-weight: 600;">$10,000.00</td>
+                            <td>
+                                <div class="tax-btn-wrapper">
+                                    <button class="btn btn-icon btn-sm retention-btn" data-row="2" onclick="openTaxModal(2)">Select</button>
+                                    <span class="tax-values" id="tax-display-2"></span>
+                                </div>
+                            </td>
+                            <td>
+                                <button class="btn btn-secondary btn-sm" onclick="deleteContractRow(this)">Delete</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr class="total-row">
+                            <td colspan="6" style="text-align: right; padding-right: 20px;">Total</td>
+                            <td class="value-display">$10,100.00</td>
+                            <td class="percentage-display">0%</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <!-- Page 2: Invoice -->
+        <div id="items" class="page">
+            <h2 style="margin-bottom: 20px;">Invoice View</h2>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 style="color: #666;">Net Current Application + Tax: <span style="color: #2196F3; font-size: 24px;">$5,050.00</span></h3>
+                <div class="action-buttons" style="margin: 0;">
+                    <button class="btn btn-success" onclick="addInvoiceRow()">+ Add Row</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="invoiceTable">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" style="width: 5%;">#</th>
+                            <th rowspan="2" style="width: 15%;">Description</th>
+                            <th colspan="3" style="text-align: center; border-bottom: 1px solid #e0e0e0;">Contract Summary</th>
+                            <th colspan="3" style="text-align: center; border-bottom: 1px solid #e0e0e0;">Gross Work Complete</th>
+                            <th colspan="1" style="text-align: center; border-bottom: 1px solid #e0e0e0;">TAX APPROACH</th>
+                            <th colspan="2" style="text-align: center; border-bottom: 1px solid #e0e0e0;">Net Value Work Complete</th>
+                        </tr>
+                        <tr>
+                            <!-- Contract Summary -->
+                            <th style="width: 8%;">Scheduled Value</th>
+                            <th style="width: 8%;">Previous Applications</th>
+                            <th style="width: 1%;"></th>
+                            <!-- Gross Work Complete -->
+                            <th style="width: 8%;">% of Completed Work</th>
+                            <th style="width: 8%;">Current Application</th>
+                            <th style="width: 1%;"></th>
+                            <!-- TAX APPROACH -->
+                            <th style="width: 10%;">
+                                <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                    <span class="lock-icon unlocked" id="taxLockIcon" onclick="toggleTaxLock()" title="Click to lock tax editing">🔓</span>
+                                    <span>Current Tax Amount ($)</span>
+                                </div>
+                            </th>
+                            <!-- Net Value Work Complete -->
+                            <th style="width: 10%;">Net Current Application</th>
+                            <th style="width: 10%;">Net Total + Tax</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="number-col">1</td>
+                            <td><input type="text" placeholder="Description..." value="TE"></td>
+                            <td><input type="number" step="0.01" placeholder="0.00" value="100" onchange="calculateInvoiceRow(this)"></td>
+                            <td><input type="number" step="0.01" placeholder="0.00" value="0" onchange="calculateInvoiceRow(this)"></td>
+                            <td><button class="btn btn-icon btn-sm" style="padding: 4px 8px; font-size: 11px;">%</button></td>
+                            <td><input type="number" step="1" placeholder="0" value="50" onchange="calculateInvoiceRow(this)"></td>
+                            <td class="value-display" style="padding: 8px;">$50.00</td>
+                            <td><button class="btn btn-success btn-sm" onclick="applyToAll(this)" style="padding: 4px 8px; font-size: 11px; white-space: nowrap;">Apply to All</button></td>
+                            <td class="value-display">$37.50</td>
+                            <td>
+                                <div style="text-align: center; position: relative;">
+                                    <button class="btn btn-icon btn-sm tax-edit-btn visible" onclick="openTaxEditModal(1)" style="position: absolute; right: 5px; top: 5px; padding: 2px 5px; font-size: 11px;" title="Edit Tax">
+                                        ⚙️
+                                    </button>
+                                    <div style="font-weight: 600;">$12.50</div>
+                                    <div style="font-size: 11px; color: #666; margin-top: 2px;">
+                                        (10%: $5.00)<br>
+                                        (15%: $7.50)
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="value-display">$50.00</td>
+                        </tr>
+                        <tr>
+                            <td class="number-col">2</td>
+                            <td><input type="text" placeholder="Description..." value="TS"></td>
+                            <td><input type="number" step="0.01" placeholder="0.00" value="10000" onchange="calculateInvoiceRow(this)"></td>
+                            <td><input type="number" step="0.01" placeholder="0.00" value="0" onchange="calculateInvoiceRow(this)"></td>
+                            <td><button class="btn btn-icon btn-sm" style="padding: 4px 8px; font-size: 11px;">%</button></td>
+                            <td><input type="number" step="1" placeholder="0" value="50" onchange="calculateInvoiceRow(this)"></td>
+                            <td class="value-display" style="padding: 8px;">$5,000.00</td>
+                            <td><button class="btn btn-success btn-sm" onclick="applyToAll(this)" style="padding: 4px 8px; font-size: 11px; white-space: nowrap;">Apply to All</button></td>
+                            <td class="value-display">$3,750.00</td>
+                            <td>
+                                <div style="text-align: center; position: relative;">
+                                    <button class="btn btn-icon btn-sm tax-edit-btn visible" onclick="openTaxEditModal(2)" style="position: absolute; right: 5px; top: 5px; padding: 2px 5px; font-size: 11px;" title="Edit Tax">
+                                        ⚙️
+                                    </button>
+                                    <div style="font-weight: 600;">$1,250.00</div>
+                                    <div style="font-size: 11px; color: #666; margin-top: 2px;">
+                                        (10%: $500.00)<br>
+                                        (15%: $750.00)
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="value-display">$5,000.00</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr class="total-row">
+                            <td colspan="2" style="text-align: right; padding-right: 20px; font-weight: 600;">Total</td>
+                            <td class="value-display">$10,100.00</td>
+                            <td class="value-display">$0.00</td>
+                            <td></td>
+                            <td></td>
+                            <td class="value-display">$5,050.00</td>
+                            <td></td>
+                            <td class="value-display">$3,787.50</td>
+                            <td class="value-display">$1,262.50</td>
+                            <td class="value-display">$5,050.00</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <!-- Page 3: Contract Items -->
+        <div id="contractItems" class="page">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="margin: 0;">Original Scope</h2>
+                <h3 style="color: #666; margin: 0;">Original Contract: <span style="color: #2196F3; font-size: 24px;">$10,100.00</span></h3>
+            </div>
+
+            <div class="table-container">
+                <table id="contractItemsTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 5%;">#</th>
+                            <th style="width: 30%;">Name</th>
+                            <th style="width: 25%;">Cost Code</th>
+                            <th style="width: 20%;">Value</th>
+                            <th style="width: 20%;">Retention Rule</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="number-col">1</td>
+                            <td>TE</td>
+                            <td>11: Site Investigation</td>
+                            <td>
+                                <div style="font-weight: 600;">$100.00</div>
+                                <div style="font-size: 11px; color: #2e7d32; margin-top: 4px; font-weight: 500;">
+                                    Issued Tax: $6.25
+                                </div>
+                                <div style="font-size: 11px; color: #666; margin-top: 2px;">
+                                    Tax 10%: $2.50<br>
+                                    Tax 15%: $3.75
+                                </div>
+                            </td>
+                            <td style="text-align: center;">0%</td>
+                        </tr>
+                        <tr>
+                            <td class="number-col">2</td>
+                            <td>TS</td>
+                            <td>11: Site Investigation</td>
+                            <td>
+                                <div style="font-weight: 600;">$10,000.00</div>
+                                <div style="font-size: 11px; color: #2e7d32; margin-top: 4px; font-weight: 500;">
+                                    Issued Tax: $625.00
+                                </div>
+                                <div style="font-size: 11px; color: #666; margin-top: 2px;">
+                                    Tax 10%: $250.00<br>
+                                    Tax 15%: $375.00
+                                </div>
+                            </td>
+                            <td style="text-align: center;">0%</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr class="total-row">
+                            <td colspan="3" style="text-align: right; padding-right: 20px; font-weight: 600;">Total</td>
+                            <td>
+                                <div style="font-weight: 600;">$10,100.00</div>
+                                <div style="font-size: 11px; color: #2e7d32; margin-top: 4px; font-weight: 600;">
+                                    Issued Tax: $631.25
+                                </div>
+                                <div style="font-size: 11px; color: #666; margin-top: 2px;">
+                                    Tax 10%: $252.50<br>
+                                    Tax 15%: $378.75
+                                </div>
+                            </td>
+                            <td style="text-align: center; font-weight: 600;">0%</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tax Modal -->
+    <div id="taxModal" class="modal">
+        <div class="modal-content" style="position: relative;">
+            <span class="close" onclick="closeTaxModal()">&times;</span>
+            <div class="modal-header">
+                <h2>Select Tax/Retention</h2>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Select options:</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="tax1" value="10" onchange="updateTaxDisplay()">
+                            <label for="tax1">Tax 1 (10%)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="tax2" value="15" onchange="updateTaxDisplay()">
+                            <label for="tax2">Tax 2 (15%)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="tax3" value="20" onchange="updateTaxDisplay()">
+                            <label for="tax3">Tax 3 (20%)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="tax4" value="5" onchange="updateTaxDisplay()">
+                            <label for="tax4">Tax 4 (5%)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="tax5" value="7.5" onchange="updateTaxDisplay()">
+                            <label for="tax5">Tax 5 (7.5%)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="tax6" value="12" onchange="updateTaxDisplay()">
+                            <label for="tax6">Tax 6 (12%)</label>
+                        </div>
+                    </div>
+                </div>
+                <div id="taxSummary" style="margin-top: 20px; padding: 15px; background-color: #f8f9fa; border-radius: 4px; display: none;">
+                    <h3 style="margin-bottom: 10px; font-size: 16px; color: #333;">Selected Taxes:</h3>
+                    <div id="taxList" style="font-size: 14px; color: #666;"></div>
+                    <div style="margin-top: 10px; padding-top: 10px; border-top: 2px solid #ddd; font-weight: 600; color: #333;">
+                        Total: <span id="taxTotal">0%</span>
+                    </div>
+                </div>
+                
+                <!-- Change History Section -->
+                <div style="margin-top: 30px; padding-top: 20px; border-top: 2px solid #e0e0e0;">
+                    <h3 style="margin-bottom: 15px; font-size: 16px; color: #333;">Change History</h3>
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; font-size: 13px; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background-color: #f8f9fa;">
+                                    <th style="padding: 8px; text-align: left; border-bottom: 1px solid #ddd; font-weight: 600;">Date</th>
+                                    <th style="padding: 8px; text-align: left; border-bottom: 1px solid #ddd; font-weight: 600;">Name</th>
+                                    <th style="padding: 8px; text-align: left; border-bottom: 1px solid #ddd; font-weight: 600;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">2025-11-10 14:35</td>
+                                    <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">John Smith</td>
+                                    <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">
+                                        <span style="color: #d32f2f;">Removed Tax 1 (10%)</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">2025-11-09 09:22</td>
+                                    <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">Sarah Johnson</td>
+                                    <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">
+                                        <span style="color: #d32f2f;">Removed Tax 1 (10%)</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">2025-11-08 16:18</td>
+                                    <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">Michael Brown</td>
+                                    <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">
+                                        <span style="color: #2e7d32;">Added Tax 2 (15%)</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">2025-11-07 11:45</td>
+                                    <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">Emily Davis</td>
+                                    <td style="padding: 8px; border-bottom: 1px solid #e0e0e0;">
+                                        <span style="color: #2e7d32;">Added Tax 3 (20%)</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeTaxModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveTaxModal()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Service Options Modal -->
+    <div id="serviceOptionsModal" class="modal">
+        <div class="modal-content" style="position: relative;">
+            <span class="close" onclick="closeServiceOptionsModal()">&times;</span>
+            <div class="modal-header">
+                <h2>Service Options</h2>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Select options:</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="option1" value="option1">
+                            <label for="option1">Option 1 - Extended Warranty</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="option2" value="option2">
+                            <label for="option2">Option 2 - Priority Service</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="option3" value="option3">
+                            <label for="option3">Option 3 - Express Delivery</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="option4" value="option4">
+                            <label for="option4">Option 4 - On-site Installation</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="serviceNotes">Notes:</label>
+                    <textarea id="serviceNotes" rows="4" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit;" placeholder="Additional information..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeServiceOptionsModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveServiceOptions()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Page Navigation
+        function showPage(pageName) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected page
+            document.getElementById(pageName).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        // Contracts Functions
+        let contractRowCount = 2;
+        // Store tax information for each row
+        let rowTaxData = {};
+
+        function handleUnitChange(selectElement) {
+            const row = selectElement.closest('tr');
+            const quantityInput = row.querySelector('.quantity-input');
+            const unitType = selectElement.value;
+            
+            if (unitType === 'lump_sum') {
+                quantityInput.value = 1;
+                quantityInput.disabled = true;
+                quantityInput.style.backgroundColor = '#f0f0f0';
+            } else if (unitType === 'percentage' || unitType === 'additional_percentage') {
+                quantityInput.disabled = false;
+                quantityInput.style.backgroundColor = 'white';
+                quantityInput.min = 1;
+                quantityInput.max = 100;
+                quantityInput.value = '';
+            } else {
+                quantityInput.disabled = true;
+                quantityInput.style.backgroundColor = '#f0f0f0';
+                quantityInput.value = '';
+            }
+            
+            calculateContractValue(selectElement);
+        }
+
+        function calculateContractValue(element) {
+            const row = element.closest('tr');
+            const unitSelect = row.querySelector('select[onchange*="handleUnitChange"]');
+            const quantityInput = row.querySelector('.quantity-input');
+            const unitPriceInput = row.querySelector('.unit-price-input');
+            const valueDisplay = row.querySelector('.value-display');
+            
+            const unitType = unitSelect ? unitSelect.value : '';
+            const quantity = parseFloat(quantityInput.value) || 0;
+            const unitPrice = parseFloat(unitPriceInput.value) || 0;
+            
+            let value = 0;
+            
+            if (unitType === 'lump_sum') {
+                value = unitPrice;
+            } else if (unitType === 'percentage') {
+                value = (quantity / 100) * unitPrice;
+            } else if (unitType === 'additional_percentage') {
+                // Calculate percentage and ADD it to unit price
+                const additionalAmount = (quantity / 100) * unitPrice;
+                value = unitPrice + additionalAmount;
+            }
+            
+            valueDisplay.textContent = '$' + value.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            updateContractTotal();
+        }
+
+        function addContractRow() {
+            contractRowCount++;
+            const tbody = document.querySelector('#contractsTable tbody');
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td class="number-col">${contractRowCount}</td>
+                <td><input type="text" placeholder="Enter name..."></td>
+                <td>
+                    <select>
+                        <option value="">Select...</option>
+                        <option value="code1">Code 1</option>
+                        <option value="code2">Code 2</option>
+                        <option value="code3">Code 3</option>
+                    </select>
+                </td>
+                <td>
+                    <select onchange="handleUnitChange(this)">
+                        <option value="">Select...</option>
+                        <option value="lump_sum">Lump Sum</option>
+                        <option value="percentage">Percentage of</option>
+                        <option value="additional_percentage">Additional Percentage</option>
+                    </select>
+                </td>
+                <td>
+                    <input type="number" class="quantity-input" step="1" placeholder="0" value="" disabled onchange="calculateContractValue(this)">
+                </td>
+                <td>
+                    <input type="number" class="unit-price-input" step="0.01" placeholder="0.00" value="" onchange="calculateContractValue(this)">
+                </td>
+                <td class="value-display" style="font-weight: 600;">$0.00</td>
+                <td>
+                    <div class="tax-btn-wrapper">
+                        <button class="btn btn-icon btn-sm retention-btn" data-row="${contractRowCount}" onclick="openTaxModal(${contractRowCount})">Select</button>
+                        <span class="tax-values" id="tax-display-${contractRowCount}"></span>
+                    </div>
+                </td>
+                <td>
+                    <button class="btn btn-secondary btn-sm" onclick="deleteContractRow(this)">Delete</button>
+                </td>
+            `;
+            tbody.appendChild(newRow);
+            renumberContractRows();
+            updateContractTotal();
+        }
+
+        function deleteContractRow(btn) {
+            const row = btn.closest('tr');
+            row.remove();
+            renumberContractRows();
+            updateContractTotal();
+        }
+
+        function renumberContractRows() {
+            const rows = document.querySelectorAll('#contractsTable tbody tr');
+            rows.forEach((row, index) => {
+                row.querySelector('.number-col').textContent = index + 1;
+            });
+            contractRowCount = rows.length;
+        }
+
+        function updateContractTotal() {
+            const rows = document.querySelectorAll('#contractsTable tbody tr');
+            let total = 0;
+            rows.forEach(row => {
+                const valueDisplay = row.querySelector('.value-display');
+                if (valueDisplay) {
+                    const valueText = valueDisplay.textContent.replace(/[$,]/g, '');
+                    total += parseFloat(valueText) || 0;
+                }
+            });
+            document.querySelector('#contractsTable tfoot .value-display').textContent = 
+                '$' + total.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        // Invoice Functions
+        let invoiceRowCount = 2;
+        // Store custom tax settings for each invoice row
+        let invoiceRowTaxData = {};
+
+        function addInvoiceRow() {
+            invoiceRowCount++;
+            const tbody = document.querySelector('#invoiceTable tbody');
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td class="number-col">${invoiceRowCount}</td>
+                <td><input type="text" placeholder="Description..."></td>
+                <td><input type="number" step="0.01" placeholder="0.00" value="0" onchange="calculateInvoiceRow(this)"></td>
+                <td><input type="number" step="0.01" placeholder="0.00" value="0" onchange="calculateInvoiceRow(this)"></td>
+                <td><button class="btn btn-icon btn-sm" style="padding: 4px 8px; font-size: 11px;">%</button></td>
+                <td><input type="number" step="1" placeholder="0" value="0" onchange="calculateInvoiceRow(this)"></td>
+                <td class="value-display" style="padding: 8px;">$0.00</td>
+                <td><button class="btn btn-success btn-sm" onclick="applyToAll(this)" style="padding: 4px 8px; font-size: 11px; white-space: nowrap;">Apply to All</button></td>
+                <td class="value-display">$0.00</td>
+                <td>
+                    <div style="text-align: center; position: relative;">
+                        <button class="btn btn-icon btn-sm tax-edit-btn" onclick="openTaxEditModal(${invoiceRowCount})" style="position: absolute; right: 5px; top: 5px; padding: 2px 5px; font-size: 11px;" title="Edit Tax">
+                            ⚙️
+                        </button>
+                        <div style="font-weight: 600;">$0.00</div>
+                        <div style="font-size: 11px; color: #666; margin-top: 2px;">
+                            (10%: $0.00)<br>
+                            (15%: $0.00)
+                        </div>
+                    </div>
+                </td>
+                <td class="value-display">$0.00</td>
+            `;
+            tbody.appendChild(newRow);
+            renumberInvoiceRows();
+        }
+
+        function deleteInvoiceRow(btn) {
+            const row = btn.closest('tr');
+            row.remove();
+            renumberInvoiceRows();
+            updateInvoiceTotal();
+        }
+
+        function renumberInvoiceRows() {
+            const rows = document.querySelectorAll('#invoiceTable tbody tr');
+            rows.forEach((row, index) => {
+                row.querySelector('.number-col').textContent = index + 1;
+            });
+            invoiceRowCount = rows.length;
+        }
+
+        function calculateInvoiceRow(input) {
+            const row = input.closest('tr');
+            const cells = row.querySelectorAll('td');
+            
+            // Get values
+            const scheduledValue = parseFloat(row.querySelectorAll('input[type="number"]')[0].value) || 0;
+            const previousApplications = parseFloat(row.querySelectorAll('input[type="number"]')[1].value) || 0;
+            const percentComplete = parseFloat(row.querySelectorAll('input[type="number"]')[2].value) || 0;
+            
+            // Calculate Current Application (Gross Work Complete)
+            const currentApplication = (scheduledValue * percentComplete) / 100;
+            row.querySelectorAll('.value-display')[0].textContent = '$' + currentApplication.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            
+            // Get row number
+            const rowNumber = parseInt(row.querySelector('.number-col').textContent);
+            
+            // Calculate Tax based on selected taxes (default 10% + 15% = 25%)
+            let taxRates = [];
+            let taxBreakdown = [];
+            
+            if (invoiceRowTaxData[rowNumber]) {
+                // Use custom tax settings
+                const data = invoiceRowTaxData[rowNumber];
+                if (data.tax1) { taxRates.push(0.10); taxBreakdown.push({ label: '10%', rate: 0.10 }); }
+                if (data.tax2) { taxRates.push(0.15); taxBreakdown.push({ label: '15%', rate: 0.15 }); }
+                if (data.tax3) { taxRates.push(0.20); taxBreakdown.push({ label: '20%', rate: 0.20 }); }
+                if (data.tax4) { taxRates.push(0.05); taxBreakdown.push({ label: '5%', rate: 0.05 }); }
+                if (data.tax5) { taxRates.push(0.075); taxBreakdown.push({ label: '7.5%', rate: 0.075 }); }
+                if (data.tax6) { taxRates.push(0.12); taxBreakdown.push({ label: '12%', rate: 0.12 }); }
+            } else {
+                // Default: 10% + 15%
+                taxRates = [0.10, 0.15];
+                taxBreakdown = [{ label: '10%', rate: 0.10 }, { label: '15%', rate: 0.15 }];
+            }
+            
+            // Calculate total tax and breakdown
+            let totalTaxAmount = 0;
+            let breakdownHTML = '';
+            taxBreakdown.forEach(tax => {
+                const amount = currentApplication * tax.rate;
+                totalTaxAmount += amount;
+                breakdownHTML += `(${tax.label}: $${amount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")})<br>`;
+            });
+            
+            // Calculate Net Current Application = Current Application - Tax
+            const netCurrentApplication = currentApplication - totalTaxAmount;
+            row.querySelectorAll('.value-display')[1].textContent = '$' + netCurrentApplication.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            
+            // Update tax display
+            const taxCell = cells[9];
+            const isUnlocked = !taxLocked;
+            taxCell.innerHTML = `
+                <div style="text-align: center; position: relative;">
+                    <button class="btn btn-icon btn-sm tax-edit-btn ${isUnlocked ? 'visible' : ''}" onclick="openTaxEditModal(${rowNumber})" style="position: absolute; right: 5px; top: 5px; padding: 2px 5px; font-size: 11px;" title="Edit Tax">
+                        ⚙️
+                    </button>
+                    <div style="font-weight: 600;">$${totalTaxAmount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</div>
+                    <div style="font-size: 11px; color: #666; margin-top: 2px;">
+                        ${breakdownHTML}
+                    </div>
+                </div>
+            `;
+            
+            // Calculate Net Total + Tax = Net Current Application + Tax
+            const netTotalPlusTax = netCurrentApplication + totalTaxAmount;
+            row.querySelectorAll('.value-display')[2].textContent = '$' + netTotalPlusTax.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            
+            updateInvoiceTotal();
+        }
+
+        function updateInvoiceTotal() {
+            const rows = document.querySelectorAll('#invoiceTable tbody tr');
+            let totalScheduled = 0;
+            let totalPrevious = 0;
+            let totalCurrent = 0;
+            let totalNet = 0;
+            let totalTax = 0;
+            let totalNetPlusTax = 0;
+            
+            rows.forEach(row => {
+                const scheduled = parseFloat(row.querySelectorAll('input[type="number"]')[0].value) || 0;
+                const previous = parseFloat(row.querySelectorAll('input[type="number"]')[1].value) || 0;
+                const currentText = row.querySelectorAll('.value-display')[0].textContent.replace(/[$,]/g, '');
+                const current = parseFloat(currentText) || 0;
+                const netText = row.querySelectorAll('.value-display')[1].textContent.replace(/[$,]/g, '');
+                const net = parseFloat(netText) || 0;
+                
+                // Extract tax from the cell (now at index 9)
+                const taxCell = row.querySelectorAll('td')[9];
+                const taxText = taxCell.querySelector('div div').textContent.replace(/[$,]/g, '');
+                const tax = parseFloat(taxText) || 0;
+                
+                const netPlusTaxText = row.querySelectorAll('.value-display')[2].textContent.replace(/[$,]/g, '');
+                const netPlusTax = parseFloat(netPlusTaxText) || 0;
+                
+                totalScheduled += scheduled;
+                totalPrevious += previous;
+                totalCurrent += current;
+                totalNet += net;
+                totalTax += tax;
+                totalNetPlusTax += netPlusTax;
+            });
+            
+            const footerCells = document.querySelectorAll('#invoiceTable tfoot .value-display');
+            footerCells[0].textContent = '$' + totalScheduled.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            footerCells[1].textContent = '$' + totalPrevious.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            footerCells[2].textContent = '$' + totalCurrent.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            footerCells[3].textContent = '$' + totalNet.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            footerCells[4].textContent = '$' + totalTax.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            footerCells[5].textContent = '$' + totalNetPlusTax.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            
+            // Update Net Current Application + Tax at the top
+            // This should be totalCurrent (which equals totalNet + totalTax)
+            document.querySelector('#items h3 span').textContent = '$' + totalCurrent.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        function applyToAll(btn) {
+            const row = btn.closest('tr');
+            const percentValue = parseFloat(row.querySelectorAll('input[type="number"]')[2].value) || 0;
+            
+            const rows = document.querySelectorAll('#invoiceTable tbody tr');
+            rows.forEach(r => {
+                r.querySelectorAll('input[type="number"]')[2].value = percentValue;
+                calculateInvoiceRow(r.querySelectorAll('input[type="number"]')[2]);
+            });
+        }
+
+        // Initialize totals on page load
+        window.onload = function() {
+            updateContractTotal();
+            updateInvoiceTotal();
+            updateContractItemsFromInvoice();
+        }
+
+        // Modal Functions
+        let currentModalRow = null;
+
+        function updateTaxDisplay() {
+            const tax1 = document.getElementById('tax1');
+            const tax2 = document.getElementById('tax2');
+            const tax3 = document.getElementById('tax3');
+            const tax4 = document.getElementById('tax4');
+            const tax5 = document.getElementById('tax5');
+            const tax6 = document.getElementById('tax6');
+            
+            let total = 0;
+            let taxList = [];
+            
+            if (tax1.checked) {
+                total += parseFloat(tax1.value);
+                taxList.push('Tax 1: 10%');
+            }
+            if (tax2.checked) {
+                total += parseFloat(tax2.value);
+                taxList.push('Tax 2: 15%');
+            }
+            if (tax3.checked) {
+                total += parseFloat(tax3.value);
+                taxList.push('Tax 3: 20%');
+            }
+            if (tax4.checked) {
+                total += parseFloat(tax4.value);
+                taxList.push('Tax 4: 5%');
+            }
+            if (tax5.checked) {
+                total += parseFloat(tax5.value);
+                taxList.push('Tax 5: 7.5%');
+            }
+            if (tax6.checked) {
+                total += parseFloat(tax6.value);
+                taxList.push('Tax 6: 12%');
+            }
+            
+            const taxSummary = document.getElementById('taxSummary');
+            const taxListDiv = document.getElementById('taxList');
+            const taxTotal = document.getElementById('taxTotal');
+            
+            if (taxList.length > 0) {
+                taxSummary.style.display = 'block';
+                taxListDiv.innerHTML = taxList.map(item => '<div style="margin-bottom: 5px;">• ' + item + '</div>').join('');
+                taxTotal.textContent = total.toFixed(2) + '%';
+            } else {
+                taxSummary.style.display = 'none';
+            }
+        }
+
+        function openTaxModal(rowNumber) {
+            currentModalRow = rowNumber;
+            
+            // Load existing data if any
+            if (rowTaxData[rowNumber]) {
+                const data = rowTaxData[rowNumber];
+                document.getElementById('tax1').checked = data.tax1 || false;
+                document.getElementById('tax2').checked = data.tax2 || false;
+                document.getElementById('tax3').checked = data.tax3 || false;
+                document.getElementById('tax4').checked = data.tax4 || false;
+                document.getElementById('tax5').checked = data.tax5 || false;
+                document.getElementById('tax6').checked = data.tax6 || false;
+                updateTaxDisplay();
+            }
+            
+            // Always use "Select Tax/Retention" title
+            document.querySelector('#taxModal .modal-header h2').textContent = 'Select Tax/Retention';
+            
+            document.getElementById('taxModal').classList.add('active');
+        }
+
+        function closeTaxModal() {
+            document.getElementById('taxModal').classList.remove('active');
+            // Reset checkboxes
+            document.querySelectorAll('#taxModal input[type="checkbox"]').forEach(cb => cb.checked = false);
+            document.getElementById('taxSummary').style.display = 'none';
+        }
+
+        function saveTaxModal() {
+            // Check if we're editing from invoice or contract based on modal title
+            const modalTitle = document.querySelector('#taxModal .modal-header h2').textContent;
+            const isInvoiceEdit = modalTitle.includes('Invoice Row');
+            
+            // Save the tax settings for this row
+            const tax1Checked = document.getElementById('tax1').checked;
+            const tax2Checked = document.getElementById('tax2').checked;
+            const tax3Checked = document.getElementById('tax3').checked;
+            const tax4Checked = document.getElementById('tax4').checked;
+            const tax5Checked = document.getElementById('tax5').checked;
+            const tax6Checked = document.getElementById('tax6').checked;
+            
+            const taxData = {
+                tax1: tax1Checked,
+                tax2: tax2Checked,
+                tax3: tax3Checked,
+                tax4: tax4Checked,
+                tax5: tax5Checked,
+                tax6: tax6Checked
+            };
+            
+            if (isInvoiceEdit) {
+                // Save for invoice row
+                invoiceRowTaxData[currentModalRow] = taxData;
+                
+                // Recalculate the invoice row with new tax settings
+                const invoiceRows = document.querySelectorAll('#invoiceTable tbody tr');
+                const targetRow = invoiceRows[currentModalRow - 1];
+                if (targetRow) {
+                    const firstInput = targetRow.querySelector('input[type="number"]');
+                    if (firstInput) {
+                        calculateInvoiceRow(firstInput);
+                    }
+                }
+            } else {
+                // Save for contract row (existing functionality)
+                rowTaxData[currentModalRow] = taxData;
+                
+                // Build display text for selected taxes
+                let displayText = [];
+                if (tax1Checked) displayText.push('10%');
+                if (tax2Checked) displayText.push('15%');
+                if (tax3Checked) displayText.push('20%');
+                if (tax4Checked) displayText.push('5%');
+                if (tax5Checked) displayText.push('7.5%');
+                if (tax6Checked) displayText.push('12%');
+                
+                // Update the display next to the button
+                const taxDisplay = document.getElementById(`tax-display-${currentModalRow}`);
+                if (taxDisplay) {
+                    if (displayText.length > 0) {
+                        taxDisplay.textContent = displayText.join(', ');
+                    } else {
+                        taxDisplay.textContent = '';
+                    }
+                }
+            }
+            
+            console.log('Saving tax settings for row:', currentModalRow);
+            closeTaxModal();
+            
+            // Update contract items if we changed invoice taxes
+            if (isInvoiceEdit) {
+                updateContractItemsFromInvoice();
+            }
+        }
+
+        function openServiceOptionsModal(rowNumber) {
+            currentModalRow = rowNumber;
+            document.getElementById('serviceOptionsModal').classList.add('active');
+        }
+
+        function closeServiceOptionsModal() {
+            document.getElementById('serviceOptionsModal').classList.remove('active');
+            // Reset form
+            document.querySelectorAll('#serviceOptionsModal input[type="checkbox"]').forEach(cb => cb.checked = false);
+            document.getElementById('serviceNotes').value = '';
+        }
+
+        function saveServiceOptions() {
+            // Here you would implement the logic to save the service options
+            console.log('Saving service options for row:', currentModalRow);
+            closeServiceOptionsModal();
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+
+        // Global Tax Update function (placeholder for future functionality)
+        function openGlobalTaxUpdate() {
+            alert('Tax update functionality - this would open a modal to update tax rates globally');
+            // In the future, this could open a modal to update tax percentages for all items
+        }
+
+        // Tax Lock/Unlock functionality
+        let taxLocked = false; // Default: unlocked (open lock)
+
+        function toggleTaxLock() {
+            taxLocked = !taxLocked;
+            const lockIcon = document.getElementById('taxLockIcon');
+            const allTaxEditButtons = document.querySelectorAll('.tax-edit-btn');
+            
+            if (taxLocked) {
+                // Locked state
+                lockIcon.textContent = '🔒';
+                lockIcon.className = 'lock-icon locked';
+                lockIcon.title = 'Click to unlock tax editing';
+                allTaxEditButtons.forEach(btn => btn.classList.remove('visible'));
+            } else {
+                // Unlocked state
+                lockIcon.textContent = '🔓';
+                lockIcon.className = 'lock-icon unlocked';
+                lockIcon.title = 'Click to lock tax editing';
+                allTaxEditButtons.forEach(btn => btn.classList.add('visible'));
+            }
+        }
+
+        // Open tax edit modal for specific row
+        function openTaxEditModal(rowNumber) {
+            if (taxLocked) {
+                alert('Please unlock tax editing by clicking the lock icon in the header');
+                return;
+            }
+            
+            // Set current modal row for invoice
+            currentModalRow = rowNumber;
+            
+            // Load existing tax data if any
+            if (invoiceRowTaxData[rowNumber]) {
+                const data = invoiceRowTaxData[rowNumber];
+                document.getElementById('tax1').checked = data.tax1 || false;
+                document.getElementById('tax2').checked = data.tax2 || false;
+                document.getElementById('tax3').checked = data.tax3 || false;
+                document.getElementById('tax4').checked = data.tax4 || false;
+                document.getElementById('tax5').checked = data.tax5 || false;
+                document.getElementById('tax6').checked = data.tax6 || false;
+                updateTaxDisplay();
+            } else {
+                // Default: Tax 1 (10%) and Tax 2 (15%) selected
+                document.getElementById('tax1').checked = true;
+                document.getElementById('tax2').checked = true;
+                document.getElementById('tax3').checked = false;
+                document.getElementById('tax4').checked = false;
+                document.getElementById('tax5').checked = false;
+                document.getElementById('tax6').checked = false;
+                updateTaxDisplay();
+            }
+            
+            // Change modal title
+            document.querySelector('#taxModal .modal-header h2').textContent = 'Edit Tax for Invoice Row ' + rowNumber;
+            
+            // Open modal
+            document.getElementById('taxModal').classList.add('active');
+        }
+
+        // Contract Items - sync with Invoice
+        function updateContractItemsFromInvoice() {
+            // This will be called whenever invoice is updated to sync data
+            const invoiceRows = document.querySelectorAll('#invoiceTable tbody tr');
+            const contractItemsBody = document.querySelector('#contractItemsTable tbody');
+            
+            // Clear existing rows
+            contractItemsBody.innerHTML = '';
+            
+            let totalValue = 0;
+            let totalIssuedTax = 0;
+            let totalTaxBreakdown = {}; // Store totals for each tax type
+            
+            invoiceRows.forEach((row, index) => {
+                const description = row.querySelectorAll('input[type="text"]')[0].value || `Item ${index + 1}`;
+                const scheduledValue = parseFloat(row.querySelectorAll('input[type="number"]')[0].value) || 0;
+                const percentComplete = parseFloat(row.querySelectorAll('input[type="number"]')[2].value) || 0;
+                const rowNumber = index + 1;
+                
+                // Calculate current application based on percentage
+                const currentApplication = (scheduledValue * percentComplete) / 100;
+                
+                // Get tax rates for this row
+                let taxBreakdown = [];
+                if (invoiceRowTaxData[rowNumber]) {
+                    const data = invoiceRowTaxData[rowNumber];
+                    if (data.tax1) taxBreakdown.push({ label: 'Tax 10%', rate: 0.10 });
+                    if (data.tax2) taxBreakdown.push({ label: 'Tax 15%', rate: 0.15 });
+                    if (data.tax3) taxBreakdown.push({ label: 'Tax 20%', rate: 0.20 });
+                    if (data.tax4) taxBreakdown.push({ label: 'Tax 5%', rate: 0.05 });
+                    if (data.tax5) taxBreakdown.push({ label: 'Tax 7.5%', rate: 0.075 });
+                    if (data.tax6) taxBreakdown.push({ label: 'Tax 12%', rate: 0.12 });
+                } else {
+                    // Default
+                    taxBreakdown = [
+                        { label: 'Tax 10%', rate: 0.10 },
+                        { label: 'Tax 15%', rate: 0.15 }
+                    ];
+                }
+                
+                // Calculate issued tax amounts
+                let issuedTax = 0;
+                let taxBreakdownHTML = '';
+                taxBreakdown.forEach(tax => {
+                    const amount = currentApplication * tax.rate;
+                    issuedTax += amount;
+                    taxBreakdownHTML += `${tax.label}: $${amount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}<br>`;
+                    
+                    // Accumulate for total
+                    if (!totalTaxBreakdown[tax.label]) {
+                        totalTaxBreakdown[tax.label] = 0;
+                    }
+                    totalTaxBreakdown[tax.label] += amount;
+                });
+                
+                totalValue += scheduledValue;
+                totalIssuedTax += issuedTax;
+                
+                const newRow = document.createElement('tr');
+                newRow.innerHTML = `
+                    <td class="number-col">${rowNumber}</td>
+                    <td>${description}</td>
+                    <td>11: Site Investigation</td>
+                    <td>
+                        <div style="font-weight: 600;">$${scheduledValue.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</div>
+                        <div style="font-size: 11px; color: #2e7d32; margin-top: 4px; font-weight: 500;">
+                            Issued Tax: $${issuedTax.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                        </div>
+                        <div style="font-size: 11px; color: #666; margin-top: 2px;">
+                            ${taxBreakdownHTML}
+                        </div>
+                    </td>
+                    <td style="text-align: center;">0%</td>
+                `;
+                contractItemsBody.appendChild(newRow);
+            });
+            
+            // Build total tax breakdown HTML
+            let totalTaxBreakdownHTML = '';
+            Object.keys(totalTaxBreakdown).forEach(taxLabel => {
+                totalTaxBreakdownHTML += `${taxLabel}: $${totalTaxBreakdown[taxLabel].toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}<br>`;
+            });
+            
+            // Update footer
+            const footerValueCell = document.querySelector('#contractItemsTable tfoot td:nth-child(2)');
+            footerValueCell.innerHTML = `
+                <div style="font-weight: 600;">$${totalValue.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</div>
+                <div style="font-size: 11px; color: #2e7d32; margin-top: 4px; font-weight: 600;">
+                    Issued Tax: $${totalIssuedTax.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                </div>
+                <div style="font-size: 11px; color: #666; margin-top: 2px;">
+                    ${totalTaxBreakdownHTML}
+                </div>
+            `;
+            
+            // Update header
+            document.querySelector('#contractItems h3 span').textContent = '$' + totalValue.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+    </script>
+</body>
+</html>
